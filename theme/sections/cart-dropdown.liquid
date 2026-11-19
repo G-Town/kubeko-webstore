@@ -13,14 +13,15 @@
     /* letter-spacing: 0.02em; */
     color: #444444;
     background-color: transparent;
-    border: 1px solid #444444;
+    border: 1px solid #888888;
     border-radius: 2px;
-    transition: background-color 0.2s ease, color 0.2s ease;
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
   }
 
   .cart-dropdown .cart-checkout-button:hover {
     color: #ffffff;
-    background-color: #444444;
+    background-color: #555555;
+    border-color: #555555;
   }
 
   /* Alternative style: solid dark fill with light text. To compare, comment out
@@ -42,18 +43,80 @@
   }
   */
 
-  /* Full-bleed rows: the row background spans the panel, and all content
-     shares the same 20px inset as the footer and checkout button. */
+  /* The translucent panel is nearly white on light pages, so give it a soft
+     elevation to define its edge without raising its opacity or adding a
+     border. Scoped to the cart panel for now; the header menus are the same
+     surface and are scheduled to pick this up in a follow-up change. */
+  .cart-dropdown .cart-panel {
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.10), 0 1px 2px rgba(0, 0, 0, 0.06);
+  }
+
+  /* The image is the line item's link to the product. React on the image only,
+     not the row, so the controls keep their own states. */
+  .cart-dropdown .cart-item-image-link {
+    display: block;
+    overflow: hidden;
+    transition: box-shadow 0.2s ease;
+  }
+
+  .cart-dropdown .cart-item-image-link img {
+    transition: transform 0.3s ease;
+  }
+
+  .cart-dropdown .cart-item-image-link:hover,
+  .cart-dropdown .cart-item-image-link:focus-visible {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14), 0 1px 2px rgba(0, 0, 0, 0.08);
+  }
+
+  .cart-dropdown .cart-item-image-link:hover img,
+  .cart-dropdown .cart-item-image-link:focus-visible img {
+    transform: scale(1.03);
+  }
+
+  .cart-dropdown .cart-item-image-link:focus-visible {
+    outline: 1px solid #444444;
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cart-dropdown .cart-item-image-link,
+    .cart-dropdown .cart-item-image-link img {
+      transition: none;
+    }
+
+    .cart-dropdown .cart-item-image-link:hover img,
+    .cart-dropdown .cart-item-image-link:focus-visible img {
+      transform: none;
+    }
+  }
+
+  /* Replace the browser's default focus ring on the cart controls so keyboard
+     focus reads the same as the image link. */
+  .cart-dropdown .remove-item:focus-visible,
+  .cart-dropdown .quantity-adjust:focus-visible,
+  .cart-dropdown .cart-checkout-button:focus-visible {
+    outline: 1px solid #444444;
+    outline-offset: 2px;
+  }
+
+  /* Rows share the 20px inset with the footer and checkout button. */
   .cart-dropdown .cart-footer {
     padding: 20px;
   }
 
   .cart-dropdown .cart-total {
+    padding-right: 10px;
     padding-bottom: 20px;
   }
 
+  /* The empty state has no footer, so give it its own vertical space instead
+     of letting the text touch the panel edges. */
+  .cart-dropdown .cart-empty {
+    padding: 10px;
+  }
+
   .cart-dropdown .cart-items-container {
-    max-height: calc(120px * 3 + 8px * 2);
+    max-height: calc(100px * 3 + 16px * 2 + 30px);
   }
 
   /* Mirror the desktop QUANTITY + stepper block so TOTAL lines up with it. */
@@ -63,7 +126,7 @@
     }
 
     .cart-dropdown .cart-items-container {
-      max-height: calc(120px * 4 + 8px * 3);
+      max-height: calc(100px * 4 + 16px * 3 + 30px);
     }
   }
 {% endstyle %}
@@ -73,12 +136,12 @@
       class="fixed hidden text-sm text-black uppercase top-[43px] mt-[4px] md:top-[52px] md:mt-[4px] z-[90] cart-dropdown w-[calc(100%-8px)] md:w-[calc(100%-64px)] max-w-[560px] right-2"
       data-cart-item-count="{{ cart.item_count }}"
     >
-      <div class="rounded-[1px] bg-[rgba(254,254,254,0.60)] backdrop-blur-[12.5px] md:bg-[rgba(254,254,254,0.60)] md:backdrop-blur-[12.5px] flex flex-col">
+      <div class="cart-panel rounded-[1px] bg-[rgba(254,254,254,0.60)] backdrop-blur-[12.5px] md:bg-[rgba(254,254,254,0.60)] md:backdrop-blur-[12.5px] flex flex-col">
         <div class="flex flex-col h-full">
           {% if cart.item_count > 0 %}
             <div class="flex flex-col h-full">
               <div class="cart-items-container overflow-y-auto">
-                <div class="flex flex-col gap-2">
+                <div class="flex flex-col cart-items-list">
                   {% for item in cart.items %}
                     {% render 'cart-line-item', item: item %}
                   {% endfor %}
@@ -89,7 +152,7 @@
                   <p class="uppercase font-medium text-[13px] md:text-sm">Total</p>
                   <p class="text-[13px] md:text-sm">{{ cart.total_price | money_without_trailing_zeros }}</p>
                 </div>
-                <form action="/cart" method="post">
+                <form action="{{ routes.cart_url }}" method="post">
                   <input type="hidden" name="checkout" value="">
                   <button type="submit" class="cart-checkout-button flex w-full items-center justify-center uppercase">
                     CHECK OUT
@@ -98,7 +161,7 @@
               </div>
             </div>
           {% else %}
-            <p class="text-center text-black/50 text-[13px] md:text-sm">Your cart is empty</p>
+            <p class="cart-empty text-center text-black/50 text-[13px] md:text-sm">Your cart is empty</p>
           {% endif %}
         </div>
       </div>

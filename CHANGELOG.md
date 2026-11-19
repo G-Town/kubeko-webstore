@@ -9,6 +9,11 @@
 - A collection’s optional second image appears on hover on mouse or trackpad devices; touch devices keep the first image.
 - Renamed the section to “Curated Collections” in the theme editor.
 
+## Cart
+
+- Cart dropdown refined: cleaner item rows, a clearer total, and one CHECK OUT button.
+- Express checkout options now appear at checkout instead of in the cart, and quantity changes appear immediately.
+
 ## Theme fixes
 
 - Navigation dropdown interaction refined: dropdown panels open with correct hover/fade behavior, active dropdowns show a chevron pointing in the direction the panel opens, the SHOP dropdown is more compact with a balanced two-column layout, and the COLLECTIONS panel is narrower.

@@ -24,7 +24,9 @@ context: |
   - `assets/base.js` uses custom elements. Guard registrations with
     `customElements.get()`, scope selectors to the component instance, and tolerate
     section reloads and partial DOM replacement.
-  - Preserve the cart refresh contract: `/?section_id=cart-drawer`.
+  - Preserve the cart refresh contract: quantity and remove actions send
+    `sections: 'cart-dropdown'` with `/cart/change.js`, and
+    `/?section_id=cart-dropdown` returns the same server-rendered section.
   - Do not edit minified third-party bundles such as Swiper or PhotoSwipe unless
     explicitly requested.
   - Verify desktop and mobile behavior separately for every UI change.

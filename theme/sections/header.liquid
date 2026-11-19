@@ -92,7 +92,8 @@
         /* Quantity adjustment button styles */
         .quantity-adjust {
           cursor: pointer;
-          transition: all 0.2s ease;
+          transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+          border: 1px solid #888888;
           border-radius: 2px;
           min-width: 28px;
           height: 28px;
@@ -105,8 +106,11 @@
           font-size: 16px;
         }
         
-        .quantity-adjust:hover {
-          background-color: #C9C9C9;
+        .quantity-adjust:hover,
+        .remove-item:hover {
+          color: #ffffff;
+          background-color: #555555;
+          border-color: #555555;
         }
 
         .quantity-value {
@@ -116,26 +120,30 @@
         
         /* Remove button styles */
         .remove-item {
-          transition: all 0.2s ease;
+          transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+          border: 1px solid #888888;
           border-radius: 2px;
-          color: black !important;
           text-transform: uppercase;
           font-size: 13px;
           padding: 3px 6px;
           cursor: pointer;
         }
         
-        .remove-item:hover {
-          background-color: #C9C9C9;
-          opacity: 1 !important;
-        }
-        
-        /* Full-bleed line-item row. The row is not clickable, so it has no
-           hover state; the static tint groups rows without implying
-           interactivity. Horizontal padding matches the footer inset. */
+        /* Line-item row. The image sets the left and vertical edges; the list
+           keeps a 20px top inset, a 10px bottom inset, and 16px between rows. */
         .cart-item {
-          padding: 10px 20px;
-          background-color: rgba(255, 255, 255, 0.35);
+          margin: 0 20px;
+        }
+
+        .cart-items-list {
+          gap: 16px;
+          padding: 20px 0 10px;
+        }
+
+        /* Clearance on the right of the price/stepper and below the controls. */
+        .cart-item-content {
+          padding-right: 10px;
+          padding-bottom: 8px;
         }
 
         .cart-item-top {
@@ -1135,6 +1143,22 @@
     });
   }
   
+  // Replace the panel from a rendered cart-dropdown section.
+  function applyCartDropdownSection(html) {
+    const panel = document.querySelector('.cart-dropdown');
+    if (!panel) return;
+
+    const parsed = new DOMParser().parseFromString(html, 'text/html');
+    const freshPanel = parsed.querySelector('.cart-dropdown');
+    if (!freshPanel) throw new Error('Cart panel missing from response');
+
+    panel.innerHTML = freshPanel.innerHTML;
+
+    const count = freshPanel.getAttribute('data-cart-item-count') || '0';
+    panel.setAttribute('data-cart-item-count', count);
+    updateCartCountIndicators(parseInt(count, 10));
+  }
+
   // Refresh the cart dropdown from its server-rendered section.
   async function refreshCartDropdown() {
     const panel = document.querySelector('.cart-dropdown');
@@ -1147,15 +1171,7 @@
       if (!response.ok) throw new Error('Cart refresh failed');
 
       const text = await response.text();
-      const parsed = new DOMParser().parseFromString(text, 'text/html');
-      const freshPanel = parsed.querySelector('.cart-dropdown');
-      if (!freshPanel) throw new Error('Cart panel missing from response');
-
-      panel.innerHTML = freshPanel.innerHTML;
-
-      const count = freshPanel.getAttribute('data-cart-item-count') || '0';
-      panel.setAttribute('data-cart-item-count', count);
-      updateCartCountIndicators(parseInt(count, 10));
+      applyCartDropdownSection(text);
     } catch (error) {
       console.error('Error refreshing cart:', error);
     }
@@ -1163,7 +1179,7 @@
   
   // Handle quantity adjustment
   async function handleQuantityAdjustment(button) {
-    const variantId = button.dataset.variantId;
+    const lineItemKey = button.dataset.lineItemKey;
     const action = button.dataset.action;
     const item = button.closest('.cart-item');
     const quantityDisplay = item.querySelector('.quantity-value');
@@ -1179,16 +1195,33 @@
     
     // If quantity would be zero, remove the item
     if (newQuantity <= 0) {
-      await updateCartItemQuantity(variantId, 0);
+      await updateCartItemQuantity(lineItemKey, 0);
       return;
     }
-    
+
+    // Show the new quantity immediately; the server render reconciles the
+    // line price and total when it lands.
+    quantityDisplay.textContent = newQuantity;
+
     // Otherwise update the quantity
-    await updateCartItemQuantity(variantId, newQuantity);
+    const result = await updateCartItemQuantity(lineItemKey, newQuantity);
+    if (result === 'failed') quantityDisplay.textContent = currentQuantity;
   }
   
+  // Serialize cart writes so rapid clicks land in order, and keep only the
+  // latest response from repainting the panel.
+  let cartUpdateSequence = 0;
+  let cartUpdateQueue = Promise.resolve();
+
   // Function to update cart item quantity
-  async function updateCartItemQuantity(variantId, quantity) {
+  function updateCartItemQuantity(lineItemKey, quantity) {
+    const sequence = ++cartUpdateSequence;
+    const run = () => sendCartUpdate(lineItemKey, quantity, sequence);
+    cartUpdateQueue = cartUpdateQueue.then(run, run);
+    return cartUpdateQueue;
+  }
+
+  async function sendCartUpdate(lineItemKey, quantity, sequence) {
     try {
       const response = await fetch('/cart/change.js', {
         method: 'POST',
@@ -1196,25 +1229,40 @@
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          id: variantId,
-          quantity: quantity
+          id: lineItemKey,
+          quantity: quantity,
+          sections: 'cart-dropdown'
         })
       });
 
       if (!response.ok) throw new Error('Update item quantity failed');
-      
-      // Fetch and update cart after successful quantity change
-      refreshCartDropdown();
-      
+
+      // A newer action is already on screen, so let that response paint.
+      const data = await response.json();
+      if (sequence !== cartUpdateSequence) return 'skipped';
+
+      // The Cart API renders the section in the same round trip.
+      const sectionHtml = data.sections && data.sections['cart-dropdown'];
+      if (sectionHtml) {
+        try {
+          applyCartDropdownSection(sectionHtml);
+        } catch (error) {
+          refreshCartDropdown();
+        }
+      } else {
+        refreshCartDropdown();
+      }
+      return 'applied';
     } catch (error) {
       console.error('Error updating quantity:', error);
+      return sequence === cartUpdateSequence ? 'failed' : 'skipped';
     }
   }
 
   // Update the removeItem function to use updateCartItemQuantity
   async function removeItem(button) {
-    const variantId = button.dataset.variantId;
-    await updateCartItemQuantity(variantId, 0);
+    const lineItemKey = button.dataset.lineItemKey;
+    await updateCartItemQuantity(lineItemKey, 0);
   }
 
   function formatMoney(cents) {

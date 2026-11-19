@@ -6,18 +6,24 @@
   Accepts:
   - item: the cart line item
 {% endcomment %}
-<div class="flex cart-item h-[120px]" data-variant-id="{{ item.variant.id }}" data-line-item-key="{{ item.key }}">
+{%- assign line_item_name = item.product.title -%}
+{%- unless item.variant.title == 'Default Title' -%}
+  {%- assign line_item_name = line_item_name | append: ' — ' | append: item.variant.title -%}
+{%- endunless -%}
+<div class="flex cart-item h-[100px]" data-variant-id="{{ item.variant.id }}" data-line-item-key="{{ item.key }}">
   <div class="flex-shrink-0 mr-4">
-    <img
-      src="{{ item.image | img_url: 'small' }}"
-      alt="{{ item.title }}"
-      class="w-[65px] h-[100px] object-cover"
-      width="65"
-      height="100"
-      loading="lazy"
-    >
+    <a href="{{ item.url }}" class="cart-item-image-link block w-[65px] h-[100px]" aria-label="View {{ line_item_name }}">
+      <img
+        src="{{ item.image | image_url: width: 130 }}"
+        alt="{{ item.title }}"
+        class="w-[65px] h-[100px] object-cover"
+        width="65"
+        height="100"
+        loading="lazy"
+      >
+    </a>
   </div>
-  <div class="flex flex-col justify-between flex-grow">
+  <div class="flex flex-col justify-between flex-grow cart-item-content">
     <div class="flex justify-between cart-item-top">
       <div class="flex flex-col gap-1">
         <p class="uppercase font-medium md:text-sm text-[13px]">{{ item.product.title }}</p>
@@ -26,13 +32,13 @@
       <p class="text-right min-w-[70px] md:text-sm text-[13px]">{{ item.final_line_price | money_without_trailing_zeros }}</p>
     </div>
     <div class="flex justify-between mt-auto">
-      <button class="text-[13px] md:text-xs remove-item" data-variant-id="{{ item.variant.id }}" data-line-item-key="{{ item.key }}">Remove</button>
+      <button class="text-[13px] md:text-xs remove-item" data-variant-id="{{ item.variant.id }}" data-line-item-key="{{ item.key }}" aria-label="Remove {{ line_item_name }}">Remove</button>
       <div class="flex items-center gap-2">
         <p class="text-black uppercase text-[13px] hidden md:block">QUANTITY</p>
         <div class="flex items-center">
-          <button class="quantity-adjust text-[13px] md:text-base" data-variant-id="{{ item.variant.id }}" data-line-item-key="{{ item.key }}" data-action="decrease">−</button>
+          <button class="quantity-adjust text-[13px] md:text-base" data-variant-id="{{ item.variant.id }}" data-line-item-key="{{ item.key }}" data-action="decrease" aria-label="Decrease quantity of {{ line_item_name }}">−</button>
           <span class="quantity-value text-[13px] md:text-base text-black">{{ item.quantity }}</span>
-          <button class="quantity-adjust text-[13px] md:text-base" data-variant-id="{{ item.variant.id }}" data-line-item-key="{{ item.key }}" data-action="increase">+</button>
+          <button class="quantity-adjust text-[13px] md:text-base" data-variant-id="{{ item.variant.id }}" data-line-item-key="{{ item.key }}" data-action="increase" aria-label="Increase quantity of {{ line_item_name }}">+</button>
         </div>
       </div>
     </div>

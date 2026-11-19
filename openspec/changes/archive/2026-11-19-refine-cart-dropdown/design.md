@@ -83,6 +83,20 @@ so the section is well-formed for the theme editor; `header.liquid` has no
 schema, so a schema-less section also renders, but the name makes the section
 identifiable.
 
+### Quantity and remove: one round trip with an optimistic digit
+
+Line-item actions send `sections: 'cart-dropdown'` with the `/cart/change.js`
+POST and paint the returned `sections['cart-dropdown']` markup, so a quantity
+change or remove is one request instead of a POST followed by a section GET.
+
+- The quantity digit updates immediately on click; the server render reconciles
+  the line price and total when the response lands.
+- Writes are queued in click order and only the latest response repaints the
+  panel, so rapid clicks cannot paint an older cart over a newer one.
+- If the latest request fails, the optimistic digit reverts to the previous
+  value. Skipped older requests do not revert, because a newer action owns the
+  display.
+
 ### Refresh from explicit cart events, not a global fetch wrapper
 
 - Refresh after a successful quantity change or remove in the dropdown.
@@ -130,8 +144,10 @@ same payment options.
 
 Keep the primary button at 13px with the site's inherited letter spacing (the
 earlier positive-tracking experiment was removed), an outlined treatment
-(transparent fill, 1px `#444444` border, `#444444` text, 2px radius), and a 38px
-height on both breakpoints. Hover inverts it to a `#444444` fill with white text.
+(transparent fill, 1px `#888888` border, `#444444` text, 2px radius), and a 38px
+height on both breakpoints. Hover inverts it to a `#555555` fill with white text,
+and the border follows the fill so the outline does not leave a lighter rim
+around the dark state.
 Keep the "CHECK OUT" label: Shopify's own cart uses the verb form, and
 "checkout" is the noun.
 
@@ -143,46 +159,128 @@ rewrite.
 
 Lay out the total as a right-aligned 154px block that mirrors the desktop
 QUANTITY + stepper group: TOTAL sits on the left of that block and the amount on
-the right, so TOTAL lines up with QUANTITY while the amount stays at the panel
-edge. Below `md` the QUANTITY label is hidden, so the total block falls back to
-its natural width.
+the right, so TOTAL lines up with QUANTITY while the amount sits 10px inside the
+panel edge, level with the stepper's right edge. Below `md` the QUANTITY label is
+hidden, so the total block falls back to its natural width.
 
-Make the line-item rows full-bleed inside the panel. The old layout nested a
-10px row card inside a 5px panel inset inside a 15px footer inset, which produced
-5/10/15/20px horizontal values that read as accidental. The rows now span the
-panel edge to edge, all line-item content shares a 20px horizontal inset, rows
-are separated by 8px, and the footer and checkout button keep the same 20px
-inset. The total block therefore aligns with the QUANTITY group again on both
-edges.
+Give the line-item rows a single 20px inset. The old layout nested a 10px row
+card inside a 5px panel inset inside a 15px footer inset, which produced
+5/10/15/20px horizontal values that read as accidental. The rows now sit 20px
+from the panel edges, and the footer and checkout button share the same 20px
+inset, so the total block aligns with the QUANTITY group. The list keeps a 20px
+top inset, a 10px bottom inset, and the rows are separated by 16px. Sixteen is
+the middle ground between the original 8px gap, which felt cramped, and the 28px
+spacing the old row padding produced. The gap is applied on the list wrapper
+rather than as row margins. The top inset
+matches the side and footer insets at 20px, so the panel has equal breathing room
+on all four sides; only the gap between the last row and the footer stays at
+10px, because the footer adds its own 20px inset above the total.
 
 Remove the line-item hover background. The row is not a link or button, so
 highlighting the whole row suggested a click target that does not exist. Only
-the Remove and quantity controls keep hover fills. Replace it with a static
-`rgba(255, 255, 255, 0.35)` row background so the rows read as a grouped list
-without implying interactivity. This is deliberately much lighter than the old
-`0.60` hover, which composited to about 84% white on the `0.60` panel and became
-the strongest surface in the dropdown. The `+` and `−` glyphs still get a 1px
-upward nudge so their inks share the quantity value's center line.
+the Remove and quantity controls keep hover fills.
+
+The rows carry no background fill at all. A per-row tint was tried in white and
+then in dark: the white tint disappeared over light pages, and the dark wash,
+while it stayed visible, read as a card surface that competed with the outlined
+controls and made the list feel boxed. The rows are grouped by 16px of spacing
+alone, so the image, title, price, and controls do the visual work. The image
+link gets the highlight instead: a hover/focus effect on the image rather than
+the whole row, so only the interactive target lights up. The `+` and `−` glyphs
+still get a 1px upward nudge so their inks share the quantity value's center
+line.
+
+Add a soft elevation to the panel. The 60% white surface is nearly the same value
+as a white page — roughly 254.4 — so on light pages the panel has no edge at all;
+the rows define themselves, but the panel does not read as a surface. A two-part
+`box-shadow` (`0 8px 24px rgba(0, 0, 0, 0.10)` plus a tight
+`0 1px 2px rgba(0, 0, 0, 0.06)`) gives the edge a soft gradient without raising
+the panel opacity or adding a border, both of which would change the shared menu
+material. Only the cart panel gets the shadow in this change so its effect can be
+judged in isolation. The header menu panels are the same surface and will pick up
+the same elevation in a follow-up change rather than broadening this cart delta.
+
+Lift the bottom controls 8px off the row's bottom edge, mirroring the 8px top
+padding on the text block. Before, Remove and the stepper sat on the row edge,
+which made the row look bottom-heavy next to the inset at the top.
+
+Outline the row controls to match the checkout button. Remove and the `+`/`−`
+buttons get the same 1px `#888888` border, 2px radius, and transparent fill, so
+they read as controls rather than plain text. Remove keeps the row's text color
+(`#444444`) instead of the pure black it had before, which made it look darker
+than every other label in the panel. The 28px button size is unchanged because
+the theme uses border-box sizing.
+
+Invert the Remove and quantity hovers to a `#555555` fill with white text,
+matching the checkout button, and switch the border to `#555555` on hover so the
+fill and outline form one solid block instead of leaving a light rim. The buttons
+were already opaque, but a fixed light gray can land close to the panel
+composite when the page behind the panel is mid-toned, so the highlight sometimes
+disappeared. A dark fill with light text is independent of the backdrop, so the
+state reads the same over any page content without touching the panel opacity.
+`#555555` sits between the lighter `#888888` rest border and the `#444444` text:
+clearly a state change, while still comfortable behind a white label.
 
 Match the dropdown's top offset to the other header menus: `43px` with a `4px`
 margin on mobile and `52px` with a `4px` margin on desktop. The cart panel was
 previously `52px` on mobile and `55px` plus `6px` on desktop, so it sat 5px lower
 than every other dropdown.
 
-Add 8px of top padding to the row's top text block. The image and bottom
-controls are already anchored 10px from the row edges, but the title's ink starts
-about 11px from the top while the bottom control text sits about 22px from the
-bottom. Padding only the top block moves the title and price down without moving
-the image or the Remove/stepper row, which stays aligned with the image bottom.
+Add 8px of top padding to the row's top text block. The image's top edge is the
+row's top edge, but the title's ink would otherwise sit only a few pixels below
+it. Padding only the top block moves the title and price down without moving the
+image. The Remove/stepper row is then lifted 8px off the row's bottom edge by a
+matching bottom padding, so the row has the same breathing room at both ends.
 The compiled stylesheet's `.pt-2` utility is broken (it sets `padding-top:
 0.5rem` then overrides it with `padding-top: 0`), so the row uses a scoped
 `.cart-item-top` class instead.
 
-When the image link is added later, link only the image (and possibly the
-product title) to the product page, never the whole row. The row contains
-buttons, so wrapping it in an anchor would either be invalid HTML or require a
-stretched-link overlay with the controls layered above it. The row hover is
-removed, so the link is the only hover target and no false affordance returns.
+Give the empty state its own vertical padding. Removing the panel's 5px inset
+left "YOUR CART IS EMPTY" touching the rounded top and bottom edges, which read
+as a clipped bar rather than a panel. A 10px inset gives the message a compact
+bar with even space above and below without adding another wrapper.
+
+When the image link is added, link only the image to the product page, never the
+whole row. The row contains buttons, so wrapping it in an anchor would either be
+invalid HTML or require a stretched-link overlay with the controls layered above
+it. The anchor wraps just the 65×100 image, so the layout does not move and the
+controls stay outside the click target.
+
+Signal the link on the image only. On hover and `:focus-visible` the image scales
+to `1.03` inside an `overflow: hidden` 65×100 box and gains a small elevation
+shadow, and keyboard focus adds a 1px `#444444` outline with 2px offset. The row
+itself still has no hover state, so there is no false affordance and no second
+highlight competing with the controls.
+
+Use a shadow and scale rather than a fade. Dimming a product photo makes the
+product itself look muted or unavailable, because the image is the content here,
+not a text label. A two-part shadow (`0 2px 8px rgba(0, 0, 0, 0.14)` plus
+`0 1px 2px rgba(0, 0, 0, 0.08)`) reads as a small lift, the same physical
+metaphor as the scale, and leaves the image's color untouched. The shadow falls
+on the frosted panel rather than the page, so it stays visible over both light
+and dark backdrops. This deliberately departs from the site's
+`hover:opacity-60` text-link convention, which is tuned for text.
+
+The transform is disabled under `prefers-reduced-motion: reduce`; the shadow
+change remains.
+
+The Remove and quantity buttons expose accessible names that include the
+product title (and variant unless it is the default), while their visible label
+stays short: "Remove", `−`, `+`. The image link follows the same pattern with
+"View <product>". This keeps the controls distinguishable to screen-reader users
+when several lines share the same visible text.
+
+Use the same outline on the Remove, quantity, and checkout controls. Their
+previous keyboard focus was the browser's default ring, which follows the
+platform accent color and read as a different, orange-looking state. One thin
+dark outline across the panel makes keyboard focus predictable and matches the
+image link. Mouse clicks are unaffected because the rule is `:focus-visible`.
+
+Both row buttons previously used `transition: all`, which also animated the
+outline and let the browser's ring bleed into the focus state. Transition only
+`color`, `background-color`, and `border-color`, the properties their hovers
+actually change; the outline then switches instantly and matches the image
+link.
 
 The theme loads only a 300-weight Helvetica Now file, so heavier `font-weight`
 values do not produce a real medium face. The button therefore uses the same
@@ -191,16 +289,22 @@ text weight and tracking as the rest of the panel.
 ### Keep control hover states legible over the page
 
 The panel keeps its original `rgba(254, 254, 254, 0.60)` background and backdrop
-blur so it matches the header and collection menus. Only the control hover fills
-change: darken the remove and quantity hover fills from `#D9D9D9` to `#C9C9C9`
-while keeping the original panel and line-item opacities. This adds a visible,
-consistent delta on top of the frosted panel without altering the material or
-making the dropdown diverge from the other menus. A darker fill is the minimal
-change; raising the panel opacity or fully opaquing it would change the shared
-menu appearance.
+blur so it matches the header and collection menus. The control hovers invert the
+Remove and quantity buttons to a `#555555` fill with white text and a matching
+`#555555` border, the same treatment as the checkout button's hover, instead of
+tinting them with a light gray. A fixed
+light gray can land close to the translucent panel composite when the
+page behind is mid-toned, so the highlight sometimes disappeared; a dark fill
+with light text does not depend on the backdrop. The panel opacity stays
+untouched, so the dropdown keeps the shared menu material. Raising
+or fully opaquing the panel would change every header menu.
 
 Alternatives considered:
 
+- *Drop the wallet buttons and keep a darker gray hover* - still backdrop
+  dependent, because the gray is compared against whatever the 60% panel
+  composites over.
+- *Raise the panel opacity* - would change the shared header menu material.
 - *Keep the wallets and align the primary button to their 30px/38px rows* -
   still visually mismatched because the widget's internals are not stylable.
 - *Collapse the wallets behind a disclosure* - hides the fastest path behind an

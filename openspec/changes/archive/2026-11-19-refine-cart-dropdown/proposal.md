@@ -41,14 +41,17 @@ same line-item partial.
   the dropdown so the panel has one primary action; those options remain on the
   checkout page. Refine the checkout button to an outlined dark-text treatment,
   keep the "CHECK OUT" label, group the total label with its amount on the right,
-  replace the nested line-item cards with full-bleed rows sharing one 20px inset,
-  give rows a subtle static background, align the stepper glyphs, remove the
-  non-interactive row hover, and darken only the control hover fills so those
-  states stay visible without changing the shared panel opacity.
+  replace the nested line-item cards with rows that share one 20px inset, remove
+  the row background and group the rows with 16px of spacing, outline the
+  row controls with the checkout button's border, align the stepper glyphs,
+  remove the non-interactive row hover, and invert the control hovers to the
+  checkout button's fill so those states stay visible regardless of the
+  translucent panel behind them. Give the empty-cart message a compact inset and
+  add a soft panel shadow so the frosted surface separates from light pages.
 - Keep the dropdown's placement, panel opacity, and line-item typography
   visually unchanged.
 - Link the line-item image to its product page, leaving the row itself
-  non-interactive. Deferred until approved.
+  non-interactive, and apply the link state to the image only.
 - Update the stale cart refresh contract note in `openspec/config.yaml`
   (`cart-drawer` → `cart-dropdown`) and add a merchant-facing changelog entry.
 
@@ -106,3 +109,29 @@ dropdown wallet buttons.
 Also deferred: extracting the cart CSS from `header.liquid` into a shared
 stylesheet. The same style-organization pass is expected to cover other sections
 and snippets, so it belongs in a separate change rather than this one.
+
+Also deferred: applying the cart panel's new shadow to the header menu
+dropdowns. They share the same `rgba(254, 254, 254, 0.60)` surface and need the
+same elevation, but changing them here would broaden this cart delta. They should
+pick it up in a follow-up change, ideally together with the shared dropdown
+surface styles.
+
+Follow-up change: the new header menus and the cart dropdown need a
+mobile/responsiveness review. Open items to check there:
+
+- The row is a fixed 100px tall; a long product title wrapping to three lines on
+  a narrow screen may outgrow the row.
+- Menu panels and the cart panel at small widths: gutters, stacked columns, and
+  the number of visible links before scrolling.
+- Touch target sizes for the menu links and the cart controls.
+- Shared dropdown surface styles, including the menu shadows deferred above, so
+  the cart and menu panels cannot drift apart again.
+
+Other minor items recorded for that follow-up:
+
+- Accessibility: on desktop the cart opens on hover only, so keyboard users
+  cannot open it; the header menus lack explicit focus-visible styling. Mostly
+  pre-existing, but the cart is now the only cart path. (The cart controls'
+  accessible names and focus rings are handled in this change.)
+- Copy: the "TOTAL" label is really a subtotal, since `cart.total_price`
+  excludes tax and shipping. Decide whether to rename it.
