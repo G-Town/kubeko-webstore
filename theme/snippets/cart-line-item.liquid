@@ -10,7 +10,7 @@
 {%- unless item.variant.title == 'Default Title' -%}
   {%- assign line_item_name = line_item_name | append: ' — ' | append: item.variant.title -%}
 {%- endunless -%}
-<div class="flex cart-item h-[100px]" data-variant-id="{{ item.variant.id }}" data-line-item-key="{{ item.key }}">
+<div class="flex cart-item min-h-[100px]" data-variant-id="{{ item.variant.id }}" data-line-item-key="{{ item.key }}">
   <div class="flex-shrink-0 mr-4">
     <a href="{{ item.url }}" class="cart-item-image-link block w-[65px] h-[100px]" aria-label="View {{ line_item_name }}">
       <img

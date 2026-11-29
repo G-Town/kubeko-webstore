@@ -48,7 +48,35 @@
         .menu-dropdown .submenu-item.active > a {
           opacity: 1 !important;
         }
+
+        /* The item for the current page stays at full strength while the panel
+           is open. This is separate from `.active`, which means the sublist is
+           showing, so a current leaf item is marked without filling the pane. */
+        .menu-dropdown .submenu-item[data-submenu-active="true"] > a,
+        .menu-dropdown .submenu-content a[data-submenu-active="true"] {
+          opacity: 1 !important;
+        }
         
+        #mobile-menu .mobile-menu-list-wrap {
+          display: flex;
+          flex: 1 1 auto;
+          min-height: 0;
+        }
+
+        /* The link list scrolls inside the panel so an expanded menu never
+           pushes the CLOSE control off screen. */
+        #mobile-menu-left {
+          min-height: 0;
+          overflow-y: auto;
+          overscroll-behavior: contain;
+        }
+
+        #mobile-menu-left a {
+          height: 44px;
+          display: flex;
+          align-items: center;
+        }
+
         /* Mobile menu opacity behavior similar to desktop */
         #mobile-menu .mobile-parent-container a {
           opacity: 1 !important;
@@ -87,6 +115,22 @@
         
         #mobile-menu .mobile-children:not(.hidden) > a:hover {
           opacity: 1 !important;
+        }
+
+        /* One focus language for the header: a thin dark outline with a 2px
+           offset, matching the cart controls. The outline is never
+           transitioned. */
+        #header-nav a:focus-visible,
+        .menu-dropdown a:focus-visible,
+        .desktop-cart-trigger:focus-visible,
+        .mobile-cart-trigger:focus-visible,
+        #mobile-menu a:focus-visible,
+        #mobile-menu button:focus-visible,
+        #mobile-menu-trigger:focus-visible,
+        #mobile-search-trigger:focus-visible,
+        #desktop-search-trigger:focus-visible {
+          outline: 1px solid #444444;
+          outline-offset: 2px;
         }
         
         /* Quantity adjustment button styles */
@@ -128,6 +172,108 @@
           padding: 3px 6px;
           cursor: pointer;
         }
+
+        /* On touch-sized viewports the cart controls need 44px targets. The
+           desktop sizes (28px stepper, compact Remove) stay untouched above
+           767px. */
+        @media (max-width: 767px) {
+          .quantity-adjust {
+            position: relative;
+            isolation: isolate;
+            min-width: 44px;
+            height: 44px;
+            padding: 0 0 2px;
+            border-color: transparent;
+            background-color: transparent;
+          }
+
+          /* Keep the 44×44 target but draw a 34×34 box, so the stepper reads
+             lighter next to 13px type. The hit area is unchanged. */
+          .quantity-adjust::before {
+            content: "";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 34px;
+            height: 34px;
+            transform: translate(-50%, -50%);
+            border: 1px solid #888888;
+            border-radius: 2px;
+            z-index: -1;
+          }
+
+          .quantity-adjust:hover,
+          .quantity-adjust:focus-visible {
+            color: #ffffff;
+            border-color: transparent;
+            background-color: transparent;
+          }
+
+          .quantity-adjust:hover::before,
+          .quantity-adjust:focus-visible::before {
+            background-color: #555555;
+            border-color: #555555;
+          }
+
+          .remove-item {
+            position: relative;
+            isolation: isolate;
+            min-height: 44px;
+            padding: 0 12px;
+            display: inline-flex;
+            align-items: center;
+            border-color: transparent;
+            background-color: transparent;
+          }
+
+          /* Match the stepper: a 34px visible box inside the 44px target, so
+             all three controls read as one light row. */
+          .remove-item::before {
+            content: "";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: calc(100% - 8px);
+            height: 34px;
+            transform: translate(-50%, -50%);
+            border: 1px solid #888888;
+            border-radius: 2px;
+            z-index: -1;
+          }
+
+          .remove-item:hover,
+          .remove-item:focus-visible {
+            color: #ffffff;
+            border-color: transparent;
+            background-color: transparent;
+          }
+
+          .remove-item:hover::before,
+          .remove-item:focus-visible::before {
+            background-color: #555555;
+            border-color: #555555;
+          }
+
+          /* The title and variant sit closer together so their gap reads the
+             same as the gap above the controls below. */
+          .cart-item-top > div:first-child {
+            gap: 2px;
+          }
+        }
+
+        /* At 320px the 44px stepper and Remove no longer share one line inside
+           the row's content column. Let the control row wrap and keep the
+           stepper right-aligned instead of overflowing the panel. */
+        @media (max-width: 359px) {
+          .cart-item-content > .flex.justify-between.mt-auto {
+            flex-wrap: wrap;
+            row-gap: 8px;
+          }
+
+          .cart-item-content > .flex.justify-between.mt-auto > div:last-child {
+            margin-left: auto;
+          }
+        }
         
         /* Line-item row. The image sets the left and vertical edges; the list
            keeps a 20px top inset, a 10px bottom inset, and 16px between rows. */
@@ -148,6 +294,19 @@
 
         .cart-item-top {
           padding-top: 8px;
+        }
+
+        /* Without the tinted panel the per-row insets read as dead space on
+           mobile. The text aligns with the image's top edge and the controls
+           with its bottom edge; desktop keeps the 8px insets. */
+        @media (max-width: 767px) {
+          .cart-item-top {
+            padding-top: 0;
+          }
+
+          .cart-item-content {
+            padding-bottom: 0;
+          }
         }
         
         /* Add space for header on mobile product listing pages */
@@ -177,6 +336,23 @@
 
         #header-logo.logo-hidden {
           opacity: 0 !important;
+        }
+
+        /* The translucent bar fades with the logo instead of disappearing.
+           Visibility is delayed on hide so the opacity can finish first, but
+           switches immediately on show. */
+        #header-overlay {
+          transition: opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+            box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+            visibility 0s linear 0s;
+        }
+
+        #header-overlay.header-overlay-hidden {
+          opacity: 0;
+          visibility: hidden;
+          transition: opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+            box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+            visibility 0s linear 0.3s;
         }
 
         .header-actions > * { transition: opacity 0.2s ease; }
@@ -233,11 +409,9 @@
               </g>
             </svg>
           </button>
-          <div class="relative mobile-cart-trigger">
-            <p class="cursor-pointer text-sm uppercase hover:opacity-60 transition-opacity">
-              Cart<span class="absolute -top-1 -right-2 {% if cart.item_count >= 10 %}-right-[12px]{% endif %} text-[10px] cart-count" {% if cart.item_count == 0 %}style="display: none;"{% endif %}>{{ cart.item_count }}</span>
-            </p>
-          </div>
+          <button type="button" class="relative mobile-cart-trigger cursor-pointer text-sm uppercase hover:opacity-60 transition-opacity" aria-expanded="false" aria-controls="cart-dropdown">
+            Cart<span class="absolute -top-1 -right-2 {% if cart.item_count >= 10 %}-right-[12px]{% endif %} text-[10px] cart-count" {% if cart.item_count == 0 %}style="display: none;"{% endif %}>{{ cart.item_count }}</span>
+          </button>
         </div>
       </nav>
       
@@ -251,6 +425,7 @@
               <a
                 href="{{ link.url }}"
                 class="cursor-pointer text-sm hover:opacity-60 transition-opacity{% if link.links.size > 0 %} has-children{% endif %}"
+                {%- if link.links.size > 0 %} aria-haspopup="true" aria-expanded="false"{% endif %}
                 {%- if link_is_active %} aria-current="page"{% endif %}
               >{{ link.title }}</a>
             </li>
@@ -292,7 +467,7 @@
             </form>
           </div>
 
-          <button type="button" class="header-action desktop-cart-trigger relative cursor-pointer text-sm uppercase transition-opacity">
+          <button type="button" class="header-action desktop-cart-trigger relative cursor-pointer text-sm uppercase transition-opacity" aria-expanded="false" aria-controls="cart-dropdown">
             <span>Cart</span>
             <span class="absolute -top-1 -right-2 {% if cart.item_count >= 10 %}-right-[12px]{% endif %} text-[10px] cart-count" {% if cart.item_count == 0 %}style="display: none;"{% endif %}>
               {{ cart.item_count }}
@@ -308,20 +483,20 @@
   <div class="w-[calc(100%-8px)] md:w-[calc(100%-64px)] max-w-[864px]">
     <div class="fixed top-[52px] md:top-[50px] md:mt-[4px] bottom-[4px] md:bottom-[8px] z-[110] hidden flex-col rounded-[1px] bg-white w-[calc(100%-8px)] md:w-[calc(100%-64px)] max-w-[864px] left-1/2 -translate-x-1/2" id="mobile-menu">
       <div class="flex flex-col p-[15px] h-full justify-between">
-        <div class="flex h-full">
+        <div class="mobile-menu-list-wrap">
           <div class="w-full uppercase text-[13px] flex flex-col gap-[8px] py-2 px-2" id="mobile-menu-left">
             {% for link in linklists.main-menu.links %}
               <div class="mobile-parent-container">
                 {% if link.title == 'Shop' %}
-                  <a href="javascript:void(0)" class="text-black mobile-parent-link py-1 block hover:opacity-60 transition-opacity text-[13px] h-[32px] px-[25px]" data-parent-id="{{ link.title | handleize }}">{{ link.title }}</a>
+                  <a href="javascript:void(0)" class="text-black mobile-parent-link py-1 block hover:opacity-60 transition-opacity text-[13px] px-[25px]" data-parent-id="{{ link.title | handleize }}">{{ link.title }}</a>
                   <div class="mobile-children pl-3 mt-2 hidden">
                     {% if link.links.size > 0 %}
                       {% for childlink in link.links %}
-                        <a href="{{ childlink.url }}" class="text-black block py-1 mobile-child-link hover:opacity-60 transition-opacity text-[13px] h-[32px] px-[25px]" data-child-id="{{ childlink.title | handleize }}" data-parent-id="{{ link.title | handleize }}" data-has-children="{% if childlink.links.size > 0 %}true{% else %}false{% endif %}">{{ childlink.title }}</a>
+                        <a href="{{ childlink.url }}" class="text-black block py-1 mobile-child-link hover:opacity-60 transition-opacity text-[13px] px-[25px]" data-child-id="{{ childlink.title | handleize }}" data-parent-id="{{ link.title | handleize }}" data-has-children="{% if childlink.links.size > 0 %}true{% else %}false{% endif %}">{{ childlink.title }}</a>
                         {% if childlink.links.size > 0 %}
                           <div class="mobile-grandchildren pl-3 mt-1 hidden" data-for-child="{{ childlink.title | handleize }}" data-for-parent="{{ link.title | handleize }}">
                             {% for grandchildlink in childlink.links %}
-                              <a href="{{ grandchildlink.url }}" class="text-black block py-1 hover:opacity-60 transition-opacity text-[13px] h-[32px] px-[25px]">{{ grandchildlink.title }}</a>
+                              <a href="{{ grandchildlink.url }}" class="text-black block py-1 hover:opacity-60 transition-opacity text-[13px] px-[25px]">{{ grandchildlink.title }}</a>
                             {% endfor %}
                           </div>
                         {% endif %}
@@ -330,25 +505,25 @@
                   </div>
                 {% elsif link.title == 'Collections' or link.title == 'Collection' %}
                   {% if link.links.size > 0 %}
-                    <a href="{{ link.url }}" class="text-black mobile-parent-link collection-parent py-1 block hover:opacity-60 transition-opacity text-[13px] h-[32px] px-[25px]" data-parent-id="{{ link.title | handleize }}">{{ link.title }}</a>
+                    <a href="{{ link.url }}" class="text-black mobile-parent-link collection-parent py-1 block hover:opacity-60 transition-opacity text-[13px] px-[25px]" data-parent-id="{{ link.title | handleize }}">{{ link.title }}</a>
                     <div class="mobile-children pl-3 mt-2 hidden">
                       {% for childlink in link.links %}
-                        <a href="{{ childlink.url }}" class="text-black block py-1 hover:opacity-60 transition-opacity text-[13px] h-[32px] px-[25px]">{{ childlink.title }}</a>
+                        <a href="{{ childlink.url }}" class="text-black block py-1 hover:opacity-60 transition-opacity text-[13px] px-[25px]">{{ childlink.title }}</a>
                       {% endfor %}
                     </div>
                   {% else %}
-                    <a href="{{ link.url }}" class="text-black py-1 block hover:opacity-60 transition-opacity text-[13px] h-[32px] px-[25px]">{{ link.title }}</a>
+                    <a href="{{ link.url }}" class="text-black py-1 block hover:opacity-60 transition-opacity text-[13px] px-[25px]">{{ link.title }}</a>
                   {% endif %}
                 {% else %}
-                  <a href="{{ link.url }}" class="text-black mobile-parent-link py-1 block hover:opacity-60 transition-opacity text-[13px] h-[32px] px-[25px]" data-parent-id="{{ link.title | handleize }}">{{ link.title }}</a>
+                  <a href="{{ link.url }}" class="text-black mobile-parent-link py-1 block hover:opacity-60 transition-opacity text-[13px] px-[25px]" data-parent-id="{{ link.title | handleize }}">{{ link.title }}</a>
                   <div class="mobile-children pl-3 mt-2 hidden {% if link.links.size == 0 %}no-children{% endif %}">
                     {% if link.links.size > 0 %}
                       {% for childlink in link.links %}
-                        <a href="{{ childlink.url }}" class="text-black block py-1 mobile-child-link hover:opacity-60 transition-opacity text-[13px] h-[32px] px-[25px]" data-child-id="{{ childlink.title | handleize }}" data-parent-id="{{ link.title | handleize }}" data-has-children="{% if childlink.links.size > 0 %}true{% else %}false{% endif %}">{{ childlink.title }}</a>
+                        <a href="{{ childlink.url }}" class="text-black block py-1 mobile-child-link hover:opacity-60 transition-opacity text-[13px] px-[25px]" data-child-id="{{ childlink.title | handleize }}" data-parent-id="{{ link.title | handleize }}" data-has-children="{% if childlink.links.size > 0 %}true{% else %}false{% endif %}">{{ childlink.title }}</a>
                         {% if childlink.links.size > 0 %}
                           <div class="mobile-grandchildren pl-3 mt-1 hidden" data-for-child="{{ childlink.title | handleize }}" data-for-parent="{{ link.title | handleize }}">
                             {% for grandchildlink in childlink.links %}
-                              <a href="{{ grandchildlink.url }}" class="text-black block py-1 hover:opacity-60 transition-opacity text-[13px] h-[32px] px-[25px]">{{ grandchildlink.title }}</a>
+                              <a href="{{ grandchildlink.url }}" class="text-black block py-1 hover:opacity-60 transition-opacity text-[13px] px-[25px]">{{ grandchildlink.title }}</a>
                             {% endfor %}
                           </div>
                         {% endif %}
@@ -396,9 +571,9 @@
       <div class="w-full flex justify-center">
         <div class="w-[calc(100%-8px)] md:w-[calc(100%-64px)] max-w-[864px] relative">
                                                     {% comment %} hidden {% endcomment %}
-          <div data-menu="{{ link.title | handleize }}" class="fixed  text-sm text-black uppercase top-[43px] 
+          <div data-menu="{{ link.title | handleize }}" class="fixed hidden text-sm text-black uppercase top-[43px] 
               mt-[4px] md:top-[52px] md:mt-[4px] z-[90] menu-dropdown collections-dropdown w-[calc(100%-8px)] md:w-[calc(100%-64px)] max-w-[560px]">
-            <div class="rounded-[1px] bg-[rgba(254,254,254,0.60)] backdrop-blur-[12.5px]">
+            <div class="header-dropdown-surface rounded-[1px] bg-[rgba(254,254,254,0.60)] backdrop-blur-[12.5px]">
               <div class="p-[15px]">
                 <div class="flex flex-col gap-[8px] nav-col-left">
                   {% for childlink in link.links %}
@@ -416,9 +591,9 @@
       <div class="w-full flex justify-center">
         <div class="w-[calc(100%-8px)] md:w-[calc(100%-64px)] max-w-[864px] relative">
                                                     {% comment %} hidden {% endcomment %}
-          <div data-menu="{{ link.title | handleize }}" class="fixed  text-sm text-black uppercase top-[43px] 
+          <div data-menu="{{ link.title | handleize }}" class="fixed hidden text-sm text-black uppercase top-[43px] 
               mt-[4px] md:top-[52px] md:mt-[4px] z-[90] menu-dropdown w-[calc(100%-8px)] md:w-[calc(100%-64px)] max-w-[560px] left-2">
-            <div class="rounded-[1px] bg-[rgba(254,254,254,0.60)] backdrop-blur-[12.5px]">
+            <div class="header-dropdown-surface rounded-[1px] bg-[rgba(254,254,254,0.60)] backdrop-blur-[12.5px]">
               <div class="p-[15px]">
                 <div class="flex relative">
                   <div class="flex flex-col gap-[8px] nav-col-left" id="parent-menu">
@@ -428,7 +603,7 @@
                         {% if childlink.links.size > 0 %}
                           <div class="submenu-children hidden">
                             {% for grandchildlink in childlink.links %}
-                              <a href="{{ grandchildlink.url }}" class="hover:opacity-60 transition-opacity text-[#444444]">{{ grandchildlink.title }}</a>
+                              <a href="{{ grandchildlink.url }}" class="hover:opacity-60 transition-opacity text-[#444444]"{% if grandchildlink.active %} data-submenu-active="true"{% endif %}>{{ grandchildlink.title }}</a>
                             {% endfor %}
                           </div>
                         {% endif %}
@@ -461,14 +636,93 @@
     let isOverHeader = false;
     let isOverDropdown = false;
     let lastScrollTop = 0;
+    let suppressDropdownFocusOpen = false;
+    const dropdownOwners = new Map();
+
+    // The bar shares the panel elevation only once it floats over page
+    // content. At the very top it sits flush with the page and stays flat.
+    function setHeaderElevation(scrollTop = window.pageYOffset || document.documentElement.scrollTop) {
+      headerOverlay.classList.toggle('header-dropdown-surface', scrollTop > 0);
+    }
+
+    function showHeaderOverlay() {
+      headerOverlay.classList.remove('header-overlay-hidden');
+    }
+
+    function hideHeaderOverlay() {
+      headerOverlay.classList.add('header-overlay-hidden');
+    }
+
+    setHeaderElevation();
+
+    // Clear the active state and expanded flag on every top-level item.
+    function resetMenuItems() {
+      menuItems.forEach(menuItem => {
+        menuItem.setAttribute('data-dropdown-active', 'false');
+        const menuLink = menuItem.querySelector('.has-children');
+        if (menuLink) menuLink.setAttribute('aria-expanded', 'false');
+      });
+    }
+
+    // Show one nav dropdown; shared by pointer hover and keyboard focus.
+    function openMenuDropdown(item, dropdown) {
+      if (currentDropdown && currentDropdown !== dropdown) {
+        currentDropdown.classList.add('hidden');
+      }
+
+      resetMenuItems();
+      item.setAttribute('data-dropdown-active', 'true');
+      const menuLink = item.querySelector('.has-children');
+      if (menuLink) menuLink.setAttribute('aria-expanded', 'true');
+
+      dropdown.classList.remove('hidden');
+      currentDropdown = dropdown;
+
+      // The right pane starts empty on every open; it fills only when a group
+      // with children is hovered or focused. Clearing here also drops any
+      // content left over from the previous open.
+      dropdown.querySelectorAll('.submenu-content').forEach((pane) => {
+        pane.innerHTML = '';
+      });
+      dropdown.querySelectorAll('.submenu-item').forEach((submenuItem) => {
+        submenuItem.classList.remove('active');
+      });
+
+      // If the current page is one of a group's sublist links, show that
+      // group so its current link is visible and highlighted. Otherwise the
+      // pane stays empty until the visitor hovers or focuses a group.
+      const submenuItems = Array.from(dropdown.querySelectorAll('.submenu-item'));
+      const currentSubmenuItem = submenuItems.find((submenuItem) => {
+        const children = submenuItem.querySelector('.submenu-children');
+        return children && children.querySelector('[data-submenu-active="true"]');
+      });
+      if (currentSubmenuItem) {
+        showSubmenuContent(
+          currentSubmenuItem,
+          dropdown,
+          submenuItems.indexOf(currentSubmenuItem)
+        );
+      }
+
+      // Position the dropdown correctly when it first appears.
+      positionSubmenu(dropdown);
+    }
 
     function closeCurrentDropdown() {
-      if (currentDropdown) {
-        currentDropdown.classList.add('hidden');
-        currentDropdown.querySelectorAll('.submenu-item').forEach(i => i.classList.remove('active'));
-        currentDropdown = null;
-        menuItems.forEach(menuItem => menuItem.setAttribute('data-dropdown-active', 'false'));
+      if (!currentDropdown) return;
+
+      if (currentDropdown === cartDropdown) {
+        closeCartDropdown();
+        return;
       }
+
+      currentDropdown.classList.add('hidden');
+      currentDropdown.querySelectorAll('.submenu-item').forEach(i => i.classList.remove('active'));
+      currentDropdown.querySelectorAll('.submenu-content').forEach((pane) => {
+        pane.innerHTML = '';
+      });
+      currentDropdown = null;
+      resetMenuItems();
     }
     
     // Initialize data-dropdown-active attribute for all menu items
@@ -484,8 +738,7 @@
     if (searchTrigger && searchForm && searchInput) {
       const openSearch = () => {
         if (currentDropdown && currentDropdown !== searchForm) {
-          currentDropdown.classList.add('hidden');
-          currentDropdown = null;
+          closeCurrentDropdown();
         }
 
         searchTrigger.hidden = true;
@@ -540,8 +793,7 @@
         }
         mobileSearchBar.classList.remove('hidden');
         mobileSearchTrigger.setAttribute('aria-expanded', 'true');
-        headerOverlay.style.opacity = '1';
-        headerOverlay.style.display = 'block';
+        showHeaderOverlay();
         headerOverlay.style.backgroundColor = 'white';
         mobileSearchInput.focus();
       };
@@ -589,8 +841,7 @@
         mobileMenu.classList.add('flex');
         
         // Make the header background white when mobile menu is open
-        headerOverlay.style.opacity = '1';
-        headerOverlay.style.display = 'block';
+        showHeaderOverlay();
         headerOverlay.style.backgroundColor = 'white';
         updateBlendMode(true);
       });
@@ -619,13 +870,11 @@
         
         // Keep header visible if any dropdown is open
         if (isAnyDropdownOpen) {
-          headerOverlay.style.opacity = '1';
-          headerOverlay.style.display = 'block';
+          showHeaderOverlay();
           updateBlendMode(true);
         } else if (scrollTop > 0) {
           // Hide header when scrolled and no dropdowns open
-          headerOverlay.style.opacity = '0';
-          headerOverlay.style.display = 'none';
+          hideHeaderOverlay();
           updateBlendMode(false);
         }
       });
@@ -776,33 +1025,30 @@
       
       // On any device, keep header visible if a dropdown is open
       if (isAnyDropdownOpen) {
-        headerOverlay.style.opacity = '1';
-        headerOverlay.style.display = 'block';
+        showHeaderOverlay();
         if (headerLogo) headerLogo.classList.remove('logo-hidden');
         updateBlendMode(true);
       } else {
         // When no dropdown is open, hide header when scrolling down
         if (scrollTop > lastScrollTop) {
-          headerOverlay.style.opacity = '0';
-          headerOverlay.style.display = 'none';
+          hideHeaderOverlay();
           if (headerLogo) headerLogo.classList.add('logo-hidden');
           updateBlendMode(false);
         } else {
-          headerOverlay.style.opacity = '1';
-          headerOverlay.style.display = 'block';
+          showHeaderOverlay();
           if (headerLogo) headerLogo.classList.remove('logo-hidden');
           updateBlendMode(true);
         }
       }
       
+      setHeaderElevation(scrollTop);
       lastScrollTop = scrollTop;
     });
 
     // Modified event listeners for header to prevent hiding overlay during scroll
     header.addEventListener('mouseenter', () => {
       isOverHeader = true;
-      headerOverlay.style.opacity = '1';
-      headerOverlay.style.display = 'block';
+      showHeaderOverlay();
       updateBlendMode(true);
     })
 
@@ -845,37 +1091,56 @@
           return;
         }
         
+        dropdownOwners.set(dropdown, { item, link });
+
         item.addEventListener('mouseenter', () => {
-          // Hide any existing dropdown from another parent before showing this one
-          if (currentDropdown && currentDropdown !== dropdown) {
-            currentDropdown.classList.add('hidden');
-            
-            // Reset data-dropdown-active for the previous parent
-            menuItems.forEach(menuItem => {
-              menuItem.setAttribute('data-dropdown-active', 'false');
-            });
+          openMenuDropdown(item, dropdown);
+        });
+
+        // Focus opens the same panel, and Tab from the parent enters it even
+        // though the dropdown markup sits after the header.
+        link.addEventListener('focus', () => {
+          if (suppressDropdownFocusOpen) {
+            suppressDropdownFocusOpen = false;
+            return;
           }
-          
-          // Set this item as active
-          item.setAttribute('data-dropdown-active', 'true');
-          
-          dropdown.classList.remove('hidden');
-          currentDropdown = dropdown;
-          
-          // Position the dropdown correctly when it first appears
-          positionSubmenu(dropdown);
+          openMenuDropdown(item, dropdown);
+        });
 
-          // Preselect the active group, or the first group with children,
-          // so the right pane is filled as soon as the panel opens.
-          const preselectItem =
-            dropdown.querySelector('[data-submenu-active="true"]') ||
-            Array.from(dropdown.querySelectorAll('.submenu-item')).find((submenuItem) => {
-              const children = submenuItem.querySelector('.submenu-children');
-              return children && children.children.length > 0;
-            });
+        link.addEventListener('keydown', (event) => {
+          if (event.key !== 'Tab' || event.shiftKey) return;
+          if (currentDropdown !== dropdown) return;
 
-          if (preselectItem) {
-            showSubmenuContent(preselectItem, dropdown, 0);
+          const firstPanelLink = dropdown.querySelector('a');
+          if (firstPanelLink) {
+            event.preventDefault();
+            firstPanelLink.focus();
+          }
+        });
+
+        // Tab and Shift+Tab at the panel edges leave the panel and return to
+        // the header instead of walking through the rest of the document.
+        dropdown.addEventListener('keydown', (event) => {
+          if (event.key !== 'Tab') return;
+
+          const focusables = getDropdownFocusables(dropdown);
+          if (!focusables.length) return;
+          const active = document.activeElement;
+
+          if (event.shiftKey && active === focusables[0]) {
+            event.preventDefault();
+            suppressDropdownFocusOpen = true;
+            closeCurrentDropdown();
+            link.focus();
+            return;
+          }
+
+          if (!event.shiftKey && active === focusables[focusables.length - 1]) {
+            const nextLink = nextTopLevelLink(link);
+            if (!nextLink) return;
+            event.preventDefault();
+            closeCurrentDropdown();
+            nextLink.focus();
           }
         });
 
@@ -886,12 +1151,71 @@
           submenuItem.addEventListener('mouseenter', () => {
             showSubmenuContent(submenuItem, dropdown, index);
           });
+
+          // Focusing a left group fills the right pane so its links can be
+          // reached with the keyboard.
+          const submenuLink = submenuItem.querySelector('a');
+          if (submenuLink) {
+            submenuLink.addEventListener('focus', () => {
+              if (currentDropdown !== dropdown) {
+                openMenuDropdown(item, dropdown);
+              }
+              showSubmenuContent(submenuItem, dropdown, index);
+            });
+
+            // A group with a populated right pane sends Tab into that pane
+            // instead of skipping ahead to the next left group.
+            submenuLink.addEventListener('keydown', (event) => {
+              if (event.key !== 'Tab' || event.shiftKey) return;
+              if (currentDropdown !== dropdown) return;
+              if (!submenuContent || !submenuItem.classList.contains('active')) return;
+
+              const children = getSubmenuContentFocusables(submenuContent);
+              if (!children.length) return;
+
+              event.preventDefault();
+              event.stopPropagation();
+              children[0].focus();
+            });
+          }
         });
+
+        // Tabbing past the right pane continues through the remaining left
+        // groups before leaving the panel; Shift+Tab returns to the group that
+        // owns the pane.
+        if (submenuContent) {
+          submenuContent.addEventListener('keydown', (event) => {
+            if (event.key !== 'Tab') return;
+
+            const focusables = getSubmenuContentFocusables(submenuContent);
+            if (!focusables.length) return;
+            const active = document.activeElement;
+
+            if (event.shiftKey && active === focusables[0]) {
+              const ownerLink = dropdown.querySelector('.submenu-item.active > a');
+              if (!ownerLink) return;
+              event.preventDefault();
+              event.stopPropagation();
+              ownerLink.focus();
+              return;
+            }
+
+            if (!event.shiftKey && active === focusables[focusables.length - 1]) {
+              const items = Array.from(dropdown.querySelectorAll('.submenu-item'));
+              const activeItem = dropdown.querySelector('.submenu-item.active');
+              const nextItem = activeItem ? items[items.indexOf(activeItem) + 1] : null;
+              const nextLink = nextItem ? nextItem.querySelector('a') : null;
+              if (!nextLink) return;
+              event.preventDefault();
+              event.stopPropagation();
+              nextLink.focus();
+            }
+          });
+        }
 
         dropdown.addEventListener('mouseenter', () => {
           isOverDropdown = true;
-          headerOverlay.style.opacity = '1';
-          headerOverlay.style.display = 'block';
+          showHeaderOverlay();
           updateBlendMode(true);
         });
 
@@ -905,6 +1229,49 @@
         });
       }
     });
+
+    // Escape closes a focused nav panel and returns focus to its parent link.
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape' || !currentDropdown || currentDropdown === cartDropdown) return;
+
+      const owner = dropdownOwners.get(currentDropdown);
+      if (!owner) return;
+
+      const active = document.activeElement;
+      if (!currentDropdown.contains(active) && !owner.item.contains(active)) return;
+
+      event.preventDefault();
+      suppressDropdownFocusOpen = true;
+      closeCurrentDropdown();
+      owner.link.focus();
+    });
+
+    // Close an open nav panel when focus moves outside its item and panel.
+    document.addEventListener('focusin', (event) => {
+      if (!currentDropdown || currentDropdown === cartDropdown) return;
+      if (currentDropdown.contains(event.target)) return;
+
+      const owner = dropdownOwners.get(currentDropdown);
+      if (owner && owner.item.contains(event.target)) return;
+
+      closeCurrentDropdown();
+    });
+
+    function getDropdownFocusables(dropdown) {
+      return Array.from(dropdown.querySelectorAll('a[href], button, [tabindex]:not([tabindex="-1"])'))
+        .filter(element => element.offsetParent !== null);
+    }
+
+    function getSubmenuContentFocusables(container) {
+      return Array.from(container.querySelectorAll('a[href], button, [tabindex]:not([tabindex="-1"])'))
+        .filter(element => element.offsetParent !== null);
+    }
+
+    function nextTopLevelLink(link) {
+      const links = Array.from(menuItems).map(item => item.querySelector('a')).filter(Boolean);
+      const index = links.indexOf(link);
+      return index >= 0 ? links[index + 1] || null : null;
+    }
 
     function showSubmenuContent(submenuItem, dropdown, index) {
       const submenuContent = dropdown.querySelector('.submenu-content');
@@ -960,7 +1327,125 @@
     // Cart dropdown functionality
     const desktopCartTrigger = document.querySelector('.desktop-cart-trigger');
     const mobileCartTrigger = document.querySelector('.mobile-cart-trigger');
-    let isOverCart = false;
+    const cartTriggers = Array.from(document.querySelectorAll('.desktop-cart-trigger, .mobile-cart-trigger'));
+    let cartAutoHideTimer = null;
+    let cartOpenedByInteraction = false;
+    let cartReceivedFocus = false;
+    let cartLastTrigger = null;
+    let cartHeaderWasHidden = false;
+
+    // Keep both triggers' expanded state in sync with the shared panel.
+    function setCartExpanded(expanded) {
+      cartTriggers.forEach(trigger => {
+        trigger.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+      });
+    }
+
+    function isCartOpen() {
+      return !!cartDropdown && !cartDropdown.classList.contains('hidden');
+    }
+
+    function cartHasFocus() {
+      if (!cartDropdown) return false;
+      const active = document.activeElement;
+      return cartDropdown.contains(active) || cartTriggers.some(trigger => trigger.contains(active));
+    }
+
+    function restoreCartFocus() {
+      const trigger = cartLastTrigger && cartLastTrigger.offsetParent !== null
+        ? cartLastTrigger
+        : (window.innerWidth < 768 ? mobileCartTrigger : desktopCartTrigger);
+      if (trigger) trigger.focus();
+    }
+
+    function showCartOverlay() {
+      showHeaderOverlay();
+      if (window.innerWidth < 768) {
+        headerOverlay.style.backgroundColor = 'white';
+      }
+      updateBlendMode(true);
+    }
+
+    function syncHeaderOverlayAfterCartClose() {
+      if (window.innerWidth < 768) {
+        headerOverlay.style.backgroundColor = 'rgba(254,254,254,0.60)';
+      }
+
+      const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+      const isAnyDropdownOpen =
+        (currentDropdown !== null && !currentDropdown.classList.contains('hidden')) ||
+        (mobileMenu && mobileMenu.classList.contains('flex'));
+
+      if (isAnyDropdownOpen) {
+        showHeaderOverlay();
+        updateBlendMode(true);
+        return;
+      }
+
+      // Only restore the bar's scrolled hidden state when it was already hidden
+      // before the cart appeared (keyboard or the auto-preview after an add).
+      // A hover or click starts from a visible bar, so closing the cart must
+      // leave the bar visible instead of blanking it under the pointer.
+      if (cartHeaderWasHidden && scrollTop > 0 && !isOverHeader && !isOverDropdown) {
+        hideHeaderOverlay();
+        updateBlendMode(false);
+      } else {
+        showHeaderOverlay();
+        updateBlendMode(true);
+      }
+    }
+
+    // Single entry point for every way the cart can open: hover, click,
+    // mobile tap, and the temporary auto-show after an add.
+    function openCartDropdown({ trigger = null, interactive = false, refresh = true } = {}) {
+      if (!cartDropdown) return;
+
+      if (currentDropdown && currentDropdown !== cartDropdown) {
+        closeCurrentDropdown();
+      }
+
+      const wasOpen = isCartOpen();
+      if (!wasOpen) {
+        cartHeaderWasHidden = headerOverlay.classList.contains('header-overlay-hidden');
+      }
+
+      cartDropdown.classList.remove('hidden');
+      currentDropdown = cartDropdown;
+      if (trigger) cartLastTrigger = trigger;
+      if (interactive) cartOpenedByInteraction = true;
+      showCartOverlay();
+      setCartExpanded(true);
+
+      if (refresh) refreshCartDropdown();
+    }
+
+    // Single entry point for every way the cart can close: pointer leave,
+    // trigger click, mobile tap, auto-hide, Escape, and focus leaving.
+    function closeCartDropdown({ restoreFocus = false } = {}) {
+      if (!cartDropdown) return;
+
+      const wasOpen = isCartOpen();
+
+      if (cartAutoHideTimer) {
+        clearTimeout(cartAutoHideTimer);
+        cartAutoHideTimer = null;
+      }
+
+      cartDropdown.classList.add('hidden');
+      setCartExpanded(false);
+
+      if (currentDropdown === cartDropdown) {
+        currentDropdown = null;
+      }
+
+      menuItems.forEach(menuItem => menuItem.setAttribute('data-dropdown-active', 'false'));
+
+      cartOpenedByInteraction = false;
+      cartReceivedFocus = false;
+
+      if (wasOpen) syncHeaderOverlayAfterCartClose();
+      if (restoreFocus) restoreCartFocus();
+    }
 
     // Delegate line-item actions so they keep working after panel refreshes.
     if (cartDropdown) {
@@ -978,55 +1463,61 @@
       });
     }
 
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape' || !isCartOpen()) return;
+      event.preventDefault();
+      closeCartDropdown({ restoreFocus: cartHasFocus() });
+    });
+
+    // Close after keyboard or click opens the cart and focus then leaves it.
+    // A pointer hover or auto-show is left to its own close path.
+    document.addEventListener('focusin', (event) => {
+      if (!cartDropdown) return;
+
+      const focusInCart = cartDropdown.contains(event.target) ||
+        cartTriggers.some(trigger => trigger.contains(event.target));
+
+      if (!focusInCart) {
+        if (isCartOpen() && (cartOpenedByInteraction || cartReceivedFocus)) {
+          closeCartDropdown();
+        }
+        return;
+      }
+
+      if (!isCartOpen()) return;
+
+      if (cartAutoHideTimer) {
+        clearTimeout(cartAutoHideTimer);
+        cartAutoHideTimer = null;
+      }
+      cartReceivedFocus = true;
+    });
+
     if (desktopCartTrigger && cartDropdown) {
       desktopCartTrigger.addEventListener('mouseenter', () => {
-        closeCurrentDropdown();
-        
-        cartDropdown.classList.remove('hidden');
-        currentDropdown = cartDropdown;
-        headerOverlay.style.opacity = '1';
-        headerOverlay.style.display = 'block';
-        updateBlendMode(true);
-        // Update cart content when opened
-        refreshCartDropdown();
+        openCartDropdown({ trigger: desktopCartTrigger, refresh: true });
+      });
+
+      // A hover-open followed by a click therefore closes the cart; a
+      // keyboard activation starts from a closed panel and opens it.
+      desktopCartTrigger.addEventListener('click', () => {
+        if (isCartOpen()) {
+          closeCartDropdown();
+        } else {
+          openCartDropdown({ trigger: desktopCartTrigger, interactive: true });
+        }
       });
 
       cartDropdown.addEventListener('mouseenter', () => {
         isOverDropdown = true;
-        headerOverlay.style.opacity = '1';
-        headerOverlay.style.display = 'block';
-        updateBlendMode(true);
+        openCartDropdown({ refresh: false });
       });
 
       cartDropdown.addEventListener('mouseleave', () => {
         isOverDropdown = false;
         setTimeout(() => {
-          if (!isOverHeader && currentDropdown) {
-            currentDropdown.classList.add('hidden');
-            currentDropdown = null;
-            
-            // Reset all nav items data attributes
-            menuItems.forEach(menuItem => {
-              menuItem.setAttribute('data-dropdown-active', 'false');
-            });
-            
-            // Check scroll position to determine if header should be hidden
-            const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
-            const isAnyDropdownOpen = 
-              (currentDropdown !== null && !currentDropdown.classList.contains('hidden')) || 
-              (mobileMenu && mobileMenu.classList.contains('flex'));
-              
-            // Keep header visible if any dropdown is open
-            if (isAnyDropdownOpen) {
-              headerOverlay.style.opacity = '1';
-              headerOverlay.style.display = 'block';
-              updateBlendMode(true);
-            } else if (scrollTop > 0) {
-              // Hide header when scrolled and no dropdowns open
-              headerOverlay.style.opacity = '0';
-              headerOverlay.style.display = 'none';
-              updateBlendMode(false);
-            }
+          if (!isOverHeader && currentDropdown === cartDropdown) {
+            closeCartDropdown();
           }
         }, 100);
       });
@@ -1034,26 +1525,15 @@
 
     if (mobileCartTrigger && cartDropdown) {
       mobileCartTrigger.addEventListener('click', () => {
-        if (mobileMenu.classList.contains('flex')) {
+        if (mobileMenu && mobileMenu.classList.contains('flex')) {
           mobileMenu.classList.add('hidden');
           mobileMenu.classList.remove('flex');
         }
-        cartDropdown.classList.toggle('hidden');
-        
-        // Set white background for header when cart dropdown is open on mobile
-        if (!cartDropdown.classList.contains('hidden')) {
-          headerOverlay.style.opacity = '1';
-          headerOverlay.style.display = 'block';
-          
-          // Check if we're on mobile
-          if (window.innerWidth < 768) {
-            headerOverlay.style.backgroundColor = 'white';
-          }
-          
-          refreshCartDropdown();
+
+        if (isCartOpen()) {
+          closeCartDropdown();
         } else {
-          // Reset background
-          headerOverlay.style.backgroundColor = 'rgba(254,254,254,0.60)';
+          openCartDropdown({ trigger: mobileCartTrigger, interactive: true });
         }
       });
     }
@@ -1068,50 +1548,21 @@
     });
 
     // Function to show cart temporarily
-    let cartAutoHideTimer;
     function showCartTemporarily() {
-      // Clear any existing timer
       if (cartAutoHideTimer) {
         clearTimeout(cartAutoHideTimer);
+        cartAutoHideTimer = null;
       }
-      
-      // Show the cart
-      cartDropdown.classList.remove('hidden');
-      headerOverlay.style.opacity = '1';
-      headerOverlay.style.display = 'block';
-      
-      // Add white background on mobile
-      if (window.innerWidth < 768) {
-        headerOverlay.style.backgroundColor = 'white';
-      }
-      
-      updateBlendMode(true);
-      currentDropdown = cartDropdown;
-      
-      // Set timer to hide after 3 seconds
+
+      openCartDropdown({ refresh: false });
+
+      // Keep the auto-shown cart visible while focus is in it; the focusin
+      // listener cancels the timer if focus arrives later.
+      if (cartHasFocus()) return;
+
       cartAutoHideTimer = setTimeout(() => {
-        cartDropdown.classList.add('hidden');
-        currentDropdown = null;
-        
-        // Reset background
-        headerOverlay.style.backgroundColor = 'rgba(254,254,254,0.60)';
-        
-        // Check scroll position to determine if header should be hidden
-        const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
-        const isAnyDropdownOpen = 
-          (currentDropdown !== null && !currentDropdown.classList.contains('hidden')) || 
-          (mobileMenu && mobileMenu.classList.contains('flex'));
-          
-        // Keep header visible if any dropdown is open
-        if (isAnyDropdownOpen) {
-          headerOverlay.style.opacity = '1';
-          headerOverlay.style.display = 'block';
-          updateBlendMode(true);
-        } else if (scrollTop > 0) {
-          // Hide header when scrolled and no dropdowns open
-          headerOverlay.style.opacity = '0';
-          headerOverlay.style.display = 'none';
-          updateBlendMode(false);
+        if (!cartHasFocus()) {
+          closeCartDropdown();
         }
       }, 3000);
     }
@@ -1148,6 +1599,19 @@
     const panel = document.querySelector('.cart-dropdown');
     if (!panel) return;
 
+    // Replacing innerHTML destroys the focused control, so remember where
+    // focus was and put it back on the equivalent control afterwards. Without
+    // this, focus falls to the body and Tab restarts at the top of the page.
+    const focused = document.activeElement;
+    const focusWasInside = Boolean(focused) && panel.contains(focused);
+    const lineKey = focusWasInside ? focused.dataset.lineItemKey : null;
+    const action = focusWasInside ? focused.dataset.action : null;
+    const wasRemove = focusWasInside && focused.classList.contains('remove-item');
+    const wasCheckout = focusWasInside && focused.classList.contains('cart-checkout-button');
+    const focusedLine = focusWasInside ? focused.closest('.cart-item') : null;
+    const previousLines = Array.from(panel.querySelectorAll('.cart-item'));
+    const lineIndex = focusedLine ? previousLines.indexOf(focusedLine) : -1;
+
     const parsed = new DOMParser().parseFromString(html, 'text/html');
     const freshPanel = parsed.querySelector('.cart-dropdown');
     if (!freshPanel) throw new Error('Cart panel missing from response');
@@ -1157,6 +1621,52 @@
     const count = freshPanel.getAttribute('data-cart-item-count') || '0';
     panel.setAttribute('data-cart-item-count', count);
     updateCartCountIndicators(parseInt(count, 10));
+
+    if (focusWasInside) restoreCartFocus({ lineKey, action, wasRemove, wasCheckout, lineIndex });
+  }
+
+  // Return focus to the same control when its line survived the refresh,
+  // otherwise to the next line's Remove, then the nearest Remove, then the
+  // panel itself so focus never drops to the body.
+  function restoreCartFocus({ lineKey, action, wasRemove, wasCheckout, lineIndex }) {
+    const panel = document.querySelector('.cart-dropdown');
+    if (!panel) return;
+
+    const lines = Array.from(panel.querySelectorAll('.cart-item'));
+    let target = null;
+
+    if (wasCheckout) {
+      target = panel.querySelector('.cart-checkout-button');
+    }
+
+    if (!target && lineKey) {
+      const line = lines.find(item => item.dataset.lineItemKey === lineKey);
+      if (line) {
+        if (wasRemove) {
+          target = line.querySelector('.remove-item');
+        } else if (action) {
+          target = line.querySelector(`.quantity-adjust[data-action="${action}"]`);
+        } else {
+          target = line.querySelector('.cart-item-image-link');
+        }
+      }
+    }
+
+    if (!target) {
+      const removeButtons = Array.from(panel.querySelectorAll('.remove-item'));
+      if (removeButtons.length) {
+        const index = lineIndex >= 0 ? lineIndex : 0;
+        target = removeButtons[Math.min(index, removeButtons.length - 1)];
+      }
+    }
+
+    if (!target) {
+      target = panel.querySelector('.cart-panel') || panel;
+      target.setAttribute('tabindex', '-1');
+      target.style.outline = 'none';
+    }
+
+    target.focus({ preventScroll: true });
   }
 
   // Refresh the cart dropdown from its server-rendered section.

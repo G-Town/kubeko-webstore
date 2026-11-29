@@ -24,6 +24,13 @@
     border-color: #555555;
   }
 
+  /* Touch-sized checkout below the desktop breakpoint; 38px stays on desktop. */
+  @media (max-width: 767px) {
+    .cart-dropdown .cart-checkout-button {
+      height: 44px;
+    }
+  }
+
   /* Alternative style: solid dark fill with light text. To compare, comment out
      the outlined rules above and uncomment this block. Letter spacing is left
      at the site default, matching the active style.
@@ -42,14 +49,6 @@
     background-color: #555555;
   }
   */
-
-  /* The translucent panel is nearly white on light pages, so give it a soft
-     elevation to define its edge without raising its opacity or adding a
-     border. Scoped to the cart panel for now; the header menus are the same
-     surface and are scheduled to pick this up in a follow-up change. */
-  .cart-dropdown .cart-panel {
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.10), 0 1px 2px rgba(0, 0, 0, 0.06);
-  }
 
   /* The image is the line item's link to the product. React on the image only,
      not the row, so the controls keep their own states. */
@@ -117,6 +116,12 @@
 
   .cart-dropdown .cart-items-container {
     max-height: calc(100px * 3 + 16px * 2 + 30px);
+    /* On short screens the three-row cap can push the footer and checkout off
+       screen. Reserve 200px for the header offset, the panel's bottom margin,
+       the footer, and the checkout button, and keep the smaller of the two.
+       The vh line is a fallback for browsers without dvh. */
+    max-height: min(calc(100px * 3 + 16px * 2 + 30px), calc(100vh - 200px));
+    max-height: min(calc(100px * 3 + 16px * 2 + 30px), calc(100dvh - 200px));
   }
 
   /* Mirror the desktop QUANTITY + stepper block so TOTAL lines up with it. */
@@ -133,10 +138,11 @@
 <div class="w-full flex justify-center">
   <div class="w-[calc(100%-8px)] md:w-[calc(100%-64px)] max-w-[864px] relative">
     <div
+      id="cart-dropdown"
       class="fixed hidden text-sm text-black uppercase top-[43px] mt-[4px] md:top-[52px] md:mt-[4px] z-[90] cart-dropdown w-[calc(100%-8px)] md:w-[calc(100%-64px)] max-w-[560px] right-2"
       data-cart-item-count="{{ cart.item_count }}"
     >
-      <div class="cart-panel rounded-[1px] bg-[rgba(254,254,254,0.60)] backdrop-blur-[12.5px] md:bg-[rgba(254,254,254,0.60)] md:backdrop-blur-[12.5px] flex flex-col">
+      <div class="cart-panel header-dropdown-surface rounded-[1px] bg-[rgba(254,254,254,0.60)] backdrop-blur-[12.5px] md:bg-[rgba(254,254,254,0.60)] md:backdrop-blur-[12.5px] flex flex-col">
         <div class="flex flex-col h-full">
           {% if cart.item_count > 0 %}
             <div class="flex flex-col h-full">
@@ -149,7 +155,7 @@
               </div>
               <div class="cart-footer flex-shrink-0">
                 <div class="cart-total ml-auto flex justify-between items-center gap-2">
-                  <p class="uppercase font-medium text-[13px] md:text-sm">Total</p>
+                  <p class="uppercase font-medium text-[13px] md:text-sm">Subtotal</p>
                   <p class="text-[13px] md:text-sm">{{ cart.total_price | money_without_trailing_zeros }}</p>
                 </div>
                 <form action="{{ routes.cart_url }}" method="post">

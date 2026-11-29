@@ -2585,9 +2585,55 @@ a.has-children::after {
   max-width: min(280px, calc(100vw - 16px));
 }
 
+/* One elevation for every translucent header dropdown surface. The cart and
+   navigation panels share this surface, so the shadow lives here instead of in
+   each section's inline styles. Add the class to the rounded surface element,
+   not to the fixed positioning wrapper. The offsets and blur are half the
+   original values, and the ink is the lighter shade, so every surface sits
+   gently over the page. */
+.header-dropdown-surface {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05), 0 0.5px 1px rgba(0, 0, 0, 0.03);
+}
+
 /* The active page's parent keeps its chevron at full strength. */
 #header-nav a[aria-current="page"].has-children::after {
   opacity: 1;
+}
+
+/* Between the mobile breakpoint and the large breakpoint the centered logo
+   leaves less width for the navigation. Keep the base 48px gap at lg and above;
+   below lg the gap drops to 24px. The list is capped before it can reach under
+   the logo, and an overloaded merchant menu scrolls instead of overlapping.
+   The 73px subtracts the header's 24px side padding and the logo's 65px half
+   width plus an 8px clearance, expressed against the nav's content box. */
+@media (min-width: 768px) {
+  #header-nav {
+    max-width: calc(50% - 73px);
+    overflow-x: auto;
+    scrollbar-width: none;
+    /* Room for the 1px outline plus its 2px offset inside the scroll
+       container, on both axes. */
+    padding-block: 4px;
+    padding-inline: 4px;
+  }
+
+  #header-nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  #header-nav > li {
+    flex-shrink: 0;
+  }
+
+  #header-nav a {
+    white-space: nowrap;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  #header-nav {
+    gap: 24px;
+  }
 }
 
 /* Keep the fade state while the pointer is inside an open panel, even though
