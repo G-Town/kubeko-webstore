@@ -1,0 +1,435 @@
+{% comment %}
+  main-cart.liquid
+  Simple standalone cart page. Line items are rendered by the shared
+  cart-line-item snippet so the dropdown and page keep one renderer.
+{% endcomment %}
+{% style %}
+  .main-cart {
+    padding: 3.25rem 1rem 4rem;
+    color: #444444;
+  }
+
+  .main-cart__inner {
+    width: min(100%, 960px);
+    margin: 0 auto;
+  }
+
+  @media (min-width: 900px) {
+    .main-cart__inner {
+      display: grid;
+      grid-template-columns: minmax(0, 1.6fr) minmax(280px, 0.8fr);
+      column-gap: 3rem;
+      align-items: start;
+    }
+
+    .main-cart__title,
+    .main-cart__empty {
+      grid-column: 1 / -1;
+    }
+
+    .main-cart__form {
+      display: contents;
+    }
+
+    .main-cart__items {
+      grid-column: 1;
+      grid-row: 2;
+      max-height: min(65vh, 680px);
+    }
+
+    .main-cart__error {
+      grid-column: 1 / -1;
+      grid-row: 3;
+    }
+
+    .main-cart__summary {
+      grid-column: 2;
+      grid-row: 2;
+      position: sticky;
+      top: 6rem;
+      bottom: auto;
+      align-items: stretch;
+      margin-top: 0;
+      padding: 0;
+      border-top: 0;
+    }
+
+    .main-cart__subtotal,
+    .main-cart__checkout,
+    .main-cart__wallets {
+      width: 100%;
+    }
+  }
+
+  .main-cart__title {
+    margin: 0 0 2rem;
+    font-size: 1.25rem;
+    font-weight: 400;
+    letter-spacing: inherit;
+    text-transform: uppercase;
+  }
+
+  .main-cart__items {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    max-height: min(60vh, 560px);
+    overflow-y: auto;
+    padding-right: 0.5rem;
+  }
+
+  .main-cart .cart-item {
+    min-height: 120px;
+    padding: 0 0 1rem;
+    border-bottom: 1px solid rgba(68, 68, 68, 0.2);
+  }
+
+  .main-cart .cart-item-content {
+    min-width: 0;
+  }
+
+  .main-cart .cart-item-top {
+    padding-top: 0;
+  }
+
+  .main-cart .cart-item-image-link {
+    display: block;
+    overflow: hidden;
+    width: 78px;
+    height: 120px;
+  }
+
+  .main-cart .cart-item-image-link img {
+    width: 78px;
+    height: 120px;
+    object-fit: cover;
+  }
+
+  .main-cart .remove-item,
+  .main-cart .quantity-adjust {
+    min-height: 32px;
+    padding: 0 0.65rem;
+    color: #444444;
+    background: transparent;
+    border: 1px solid #888888;
+    border-radius: 2px;
+  }
+
+  .main-cart .quantity-value {
+    min-width: 2rem;
+    text-align: center;
+  }
+
+  .main-cart .cart-item[aria-busy="true"] {
+    opacity: 0.72;
+  }
+
+  .main-cart .remove-item:hover,
+  .main-cart .quantity-adjust:hover,
+  .main-cart__checkout:hover {
+    color: #ffffff;
+    background: #555555;
+    border-color: #555555;
+  }
+
+  .main-cart .remove-item:focus-visible,
+  .main-cart .quantity-adjust:focus-visible,
+  .main-cart__checkout:focus-visible,
+  .main-cart__continue:focus-visible {
+    outline: 1px solid #444444;
+    outline-offset: 2px;
+  }
+
+  .main-cart__summary {
+    position: sticky;
+    bottom: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 1rem;
+    margin-top: 2rem;
+    padding: 1rem 0;
+    background: #ffffff;
+    border-top: 1px solid rgba(68, 68, 68, 0.2);
+  }
+
+  .main-cart__subtotal {
+    display: flex;
+    justify-content: space-between;
+    width: min(100%, 300px);
+    gap: 2rem;
+    font-size: 0.875rem;
+    text-transform: uppercase;
+  }
+
+  .main-cart__checkout {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: min(100%, 300px);
+    min-height: 44px;
+    color: #444444;
+    background: transparent;
+    border: 1px solid #888888;
+    border-radius: 2px;
+    letter-spacing: inherit;
+  }
+
+  .main-cart__wallets {
+    width: min(100%, 300px);
+  }
+
+  .main-cart__empty {
+    padding: 3rem 1rem;
+    text-align: center;
+  }
+
+  .main-cart__continue {
+    display: inline-flex;
+    margin-top: 1.5rem;
+    color: #444444;
+    text-decoration: underline;
+    text-underline-offset: 0.25rem;
+  }
+
+  .main-cart__error {
+    width: min(100%, 620px);
+    margin: 1.5rem auto 0;
+    color: #8a1f1f;
+  }
+
+  @media (max-width: 767px) {
+    .main-cart {
+      padding-top: 3rem;
+    }
+
+    .main-cart .cart-item {
+      min-height: 0;
+      gap: 0.75rem;
+    }
+
+    .main-cart .cart-item-top {
+      align-items: flex-start;
+      gap: 0.75rem;
+    }
+
+    .main-cart .cart-item-top > div:first-child {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .main-cart .cart-item-content > div:last-child {
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .main-cart .remove-item,
+    .main-cart .quantity-adjust {
+      position: static;
+      isolation: auto;
+      border: 1px solid #888888;
+      background: transparent;
+    }
+
+    .main-cart .quantity-adjust::before,
+    .main-cart .remove-item::before {
+      content: none;
+      display: none;
+    }
+
+    .main-cart .quantity-adjust:hover,
+    .main-cart .remove-item:hover {
+      color: #ffffff;
+      border-color: #555555;
+      background: #555555;
+    }
+
+    .main-cart .cart-item-image-link,
+    .main-cart .cart-item-image-link img {
+      width: 65px;
+      height: 100px;
+    }
+
+    .main-cart .remove-item,
+    .main-cart .quantity-adjust {
+      min-height: 44px;
+    }
+
+    .main-cart__items {
+      max-height: 55vh;
+    }
+  }
+{% endstyle %}
+
+<main class="main-cart" data-main-cart>
+  <div class="main-cart__inner">
+    <h1 class="main-cart__title" tabindex="-1">Your Cart</h1>
+
+    {% if cart.item_count > 0 %}
+      <form class="main-cart__form" action="{{ routes.cart_url }}" method="post">
+        <div class="main-cart__items" aria-label="Cart items">
+          {% for item in cart.items %}
+            {% render 'cart-line-item', item: item %}
+          {% endfor %}
+        </div>
+
+        <p class="main-cart__error" data-cart-error role="alert" hidden></p>
+
+        <div class="main-cart__summary">
+          <div class="main-cart__subtotal">
+            <span>Subtotal</span>
+            <span>{{ cart.total_price | money_without_trailing_zeros }}</span>
+          </div>
+
+          <button class="main-cart__checkout" type="submit" name="checkout">
+            CHECK OUT
+          </button>
+
+          {% if content_for_additional_checkout_buttons != blank %}
+            <div class="main-cart__wallets">
+              {{ content_for_additional_checkout_buttons }}
+            </div>
+          {% endif %}
+        </div>
+      </form>
+    {% else %}
+      <div class="main-cart__empty">
+        <p>Your cart is empty</p>
+        <a class="main-cart__continue" href="{{ routes.all_products_collection_url }}">Continue shopping</a>
+      </div>
+    {% endif %}
+  </div>
+</main>
+
+<script>
+  (() => {
+    const cart = document.querySelector('[data-main-cart]');
+    if (!cart || cart.dataset.initialized === 'true') return;
+    cart.dataset.initialized = 'true';
+
+    let updateSequence = 0;
+    let updateQueue = Promise.resolve();
+    const requestedQuantities = new Map();
+
+    const updateCountBadges = (count) => {
+      document.querySelectorAll('.cart-count').forEach((badge) => {
+        badge.textContent = count;
+        badge.style.display = count > 0 ? 'block' : 'none';
+      });
+    };
+
+    const applySections = (sections, key, action) => {
+      const parser = new DOMParser();
+      const dropdownHtml = sections['cart-dropdown'];
+      if (!dropdownHtml) throw new Error('Cart dropdown section missing from response');
+      const dropdownDocument = parser.parseFromString(dropdownHtml, 'text/html');
+      const freshDropdown = dropdownDocument.querySelector('.cart-dropdown');
+      const dropdown = document.querySelector('.cart-dropdown');
+      if (!freshDropdown) throw new Error('Cart dropdown markup missing from response');
+
+      if (dropdown) {
+        dropdown.innerHTML = freshDropdown.innerHTML;
+        dropdown.dataset.cartItemCount = freshDropdown.dataset.cartItemCount || '0';
+      }
+      const count = Number(freshDropdown.dataset.cartItemCount || 0);
+      updateCountBadges(count);
+
+      const freshLines = freshDropdown.querySelectorAll('.cart-item');
+      if (freshLines.length) {
+        let list = cart.querySelector('.main-cart__items');
+        if (!list) {
+          cart.querySelector('.main-cart__empty')?.remove();
+          const form = document.createElement('form');
+          form.className = 'main-cart__form';
+          form.action = '{{ routes.cart_url }}';
+          form.method = 'post';
+          form.innerHTML = '<div class="main-cart__items" aria-label="Cart items"></div><p class="main-cart__error" data-cart-error role="alert" hidden></p><div class="main-cart__summary"><div class="main-cart__subtotal"><span>Subtotal</span><span></span></div><button class="main-cart__checkout" type="submit" name="checkout">CHECK OUT</button></div>';
+          cart.querySelector('.main-cart__inner').append(form);
+          list = form.querySelector('.main-cart__items');
+        }
+        list.replaceChildren(...Array.from(freshLines, (line) => line.cloneNode(true)));
+        const total = freshDropdown.querySelector('.cart-total p:last-child')?.textContent || '';
+        const subtotal = cart.querySelector('.main-cart__subtotal span:last-child');
+        if (subtotal) subtotal.textContent = total;
+      } else {
+        const form = cart.querySelector('.main-cart__form');
+        form?.remove();
+        if (!cart.querySelector('.main-cart__empty')) {
+          const empty = document.createElement('div');
+          empty.className = 'main-cart__empty';
+          empty.innerHTML = '<p>Your cart is empty</p><a class="main-cart__continue" href="{{ routes.all_products_collection_url }}">Continue shopping</a>';
+          cart.querySelector('.main-cart__inner').append(empty);
+        }
+      }
+
+      const line = Array.from(cart.querySelectorAll('.cart-item'))
+        .find((row) => row.dataset.lineItemKey === key);
+      const target = line?.querySelector(`[data-action="${action}"]`)
+        || line?.querySelector('.remove-item')
+        || cart.querySelector('.main-cart__title');
+      target?.focus({ preventScroll: true });
+    };
+
+    const showUpdateError = (message) => {
+      const error = cart.querySelector('[data-cart-error]');
+      if (error) {
+        error.textContent = message;
+        error.hidden = false;
+      }
+    };
+
+    cart.addEventListener('click', (event) => {
+      const button = event.target.closest('.quantity-adjust, .remove-item');
+      if (!button || !cart.contains(button)) return;
+      event.preventDefault();
+
+      const item = button.closest('.cart-item');
+      const key = button.dataset.lineItemKey;
+      const value = item?.querySelector('.quantity-value');
+      const current = requestedQuantities.get(key) ?? Number(value?.textContent || 0);
+      const next = button.classList.contains('remove-item')
+        ? 0
+        : Math.max(0, current + (button.dataset.action === 'increase' ? 1 : -1));
+
+      if (!key || !Number.isFinite(next)) return;
+      if (value && next > 0) value.textContent = String(next);
+      item?.setAttribute('aria-busy', 'true');
+      const action = button.dataset.action || 'remove';
+      requestedQuantities.set(key, next);
+      const sequence = ++updateSequence;
+      updateQueue = updateQueue.then(async () => {
+        try {
+          const response = await fetch('/cart/change.js', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify({ id: key, quantity: next, sections: 'cart-dropdown' })
+          });
+          if (!response.ok) throw new Error('Cart update failed');
+          const result = await response.json();
+          if (sequence === updateSequence) {
+            applySections(result.sections || {}, key, action);
+            requestedQuantities.delete(key);
+          }
+        } catch (updateError) {
+          if (sequence === updateSequence) {
+            requestedQuantities.delete(key);
+            const currentLine = Array.from(cart.querySelectorAll('.cart-item'))
+              .find((row) => row.dataset.lineItemKey === key);
+            const currentValue = currentLine?.querySelector('.quantity-value');
+            if (currentValue) currentValue.textContent = String(current);
+            currentLine?.removeAttribute('aria-busy');
+            showUpdateError('We could not confirm that cart update. Please try again.');
+          }
+        }
+      });
+    });
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Main cart",
+  "settings": []
+}
+{% endschema %}

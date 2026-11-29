@@ -40,6 +40,11 @@ context: |
   - `assets/index.css` is the live CSS source of truth despite being a hand-edited
     Tailwind v3 output. Styles are fragmented between it and inline section/snippet
     styles; the original Tailwind pipeline is not committed.
+  - Cart-page headings currently inherit the theme's close/default letter spacing.
+    During the future style-organization pass, consider whether that treatment
+    should become a named reusable utility or token for selected header and
+    section text; do not broaden an active feature change solely to standardize
+    tracking.
   - The document shell conditionally loads poorly: several application and Swiper
     assets load globally. Header is fixed and combines cart, mobile navigation, and
     search UI. Search works at a basic level but is incomplete and unspecced; review
