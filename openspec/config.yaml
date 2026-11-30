@@ -58,9 +58,10 @@ context: |
     no schema, duplicate IDs, and multiple product forms.
   - Metafields are defined locally in `.shopify/metafields.json` but are not committed.
     Current Liquid references include known key mismatches; treat mismatches as bugs.
-  - The active cart is a header dropdown. A standalone cart page is planned next,
-    followed by a drawer prototype to compare against the dropdown. Dead cart-drawer
-    code in `base.js` is not the current contract.
+  - The active cart interaction is the header dropdown, and the standalone cart
+    page complements it. The dropdown is the chosen compact cart experience; a
+    cart drawer is deferred as a future option and is not part of the current
+    roadmap. Dead cart-drawer code in `base.js` is not the current contract.
   - Important missing storefront templates include 404, cart, gift card, blog/article,
     and password.
 

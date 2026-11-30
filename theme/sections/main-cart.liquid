@@ -379,6 +379,23 @@
       }
     };
 
+    const syncPageFromDropdown = (html) => {
+      const parsed = new DOMParser().parseFromString(html, 'text/html');
+      const freshDropdown = parsed.querySelector('.cart-dropdown');
+      const list = cart.querySelector('.main-cart__items');
+      if (!freshDropdown || !list) return;
+
+      const freshLines = freshDropdown.querySelectorAll('.cart-item');
+      list.replaceChildren(...Array.from(freshLines, (line) => line.cloneNode(true)));
+      const total = freshDropdown.querySelector('.cart-total p:last-child')?.textContent || '';
+      const subtotal = cart.querySelector('.main-cart__subtotal span:last-child');
+      if (subtotal) subtotal.textContent = total;
+    };
+
+    document.addEventListener('cart:section-updated', (event) => {
+      if (event.detail?.html) syncPageFromDropdown(event.detail.html);
+    });
+
     cart.addEventListener('click', (event) => {
       const button = event.target.closest('.quantity-adjust, .remove-item');
       if (!button || !cart.contains(button)) return;

@@ -1621,6 +1621,9 @@
     const count = freshPanel.getAttribute('data-cart-item-count') || '0';
     panel.setAttribute('data-cart-item-count', count);
     updateCartCountIndicators(parseInt(count, 10));
+    document.dispatchEvent(new CustomEvent('cart:section-updated', {
+      detail: { html, itemCount: parseInt(count, 10) }
+    }));
 
     if (focusWasInside) restoreCartFocus({ lineKey, action, wasRemove, wasCheckout, lineIndex });
   }
