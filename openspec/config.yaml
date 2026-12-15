@@ -12,8 +12,9 @@ context: |
   ## Engineering priorities
   - Prioritize correctness, maintainability, storefront performance, and a coherent,
     merchant-editable home page, header, and cart.
-  - Work is scoped to theme development: home, header and cart dropdown, product
-    cards/carousels, PDP, collections, search, CSS, JavaScript, and OpenSpec records.
+  - Work is scoped to theme development: home, header and cart dropdown, cart page,
+    product cards/carousels, PDP, collections, search, CSS, JavaScript, and OpenSpec
+    records.
   - Storefront performance is a first-class requirement, especially on mobile.
     Prefer server-rendered markup over JavaScript-built markup, one renderer per UI
     element, and no repeated work on scroll, hover, or open.
@@ -62,7 +63,7 @@ context: |
     page complements it. The dropdown is the chosen compact cart experience; a
     cart drawer is deferred as a future option and is not part of the current
     roadmap. Dead cart-drawer code in `base.js` is not the current contract.
-  - Important missing storefront templates include 404, cart, gift card, blog/article,
+  - Important missing storefront templates include 404, gift card, blog/article,
     and password.
 
   ## Legacy modernization policy

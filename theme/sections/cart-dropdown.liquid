@@ -50,6 +50,29 @@
   }
   */
 
+  /* Secondary action above CHECK OUT. A text link rather than a second button,
+     so it does not compete with the checkout control. Hover and keyboard focus
+     add a soft tint, which marks the hit area without borrowing the checkout
+     button's outline. */
+  .cart-dropdown .cart-view-link {
+    height: 38px;
+    font-size: 13px;
+    transition: background-color 0.2s ease;
+  }
+
+  .cart-dropdown .cart-view-link:hover,
+  .cart-dropdown .cart-view-link:focus-visible {
+    background-color: rgba(0, 0, 0, 0.08);
+  }
+
+  /* Touch-sized link below the desktop breakpoint, matching the checkout
+     button's 44px target. */
+  @media (max-width: 767px) {
+    .cart-dropdown .cart-view-link {
+      height: 44px;
+    }
+  }
+
   /* The image is the line item's link to the product. React on the image only,
      not the row, so the controls keep their own states. */
   .cart-dropdown .cart-item-image-link {
@@ -93,6 +116,7 @@
      focus reads the same as the image link. */
   .cart-dropdown .remove-item:focus-visible,
   .cart-dropdown .quantity-adjust:focus-visible,
+  .cart-dropdown .cart-view-link:focus-visible,
   .cart-dropdown .cart-checkout-button:focus-visible {
     outline: 1px solid #444444;
     outline-offset: 2px;
